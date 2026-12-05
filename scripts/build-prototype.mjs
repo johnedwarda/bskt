@@ -35,7 +35,12 @@ body { background: #D9E2D1; color: var(--ink); font-family: Inter, system-ui, sa
 body.stack, html.stack { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; overscroll-behavior: auto; }
 header { position: relative; flex: none; z-index: 4; padding: 16px 20px; display: flex; align-items: center; gap: 10px;
   color: #1B2B22; font: 600 17px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -0.01em; }
-header .je { width: 24px; height: 29px; display: block; flex: none; }
+header .home { flex: none; display: block; color: inherit; border-radius: 8px; -webkit-tap-highlight-color: transparent; }
+header .home:focus-visible { outline: 2px solid var(--pill, #3B2BEF); outline-offset: 4px; }
+header .je { width: 30px; height: 36px; display: block; transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+header .home:hover .je { transform: translate(-2px, -2px); }
+@media (prefers-reduced-motion: reduce) { header .je { transition: none; } }
+header .sep { flex: none; margin: 0 1px; font-size: 22px; line-height: 1; font-weight: 300; color: rgba(27, 43, 34, 0.45); }
 header h1 { margin: 0; font: inherit; white-space: nowrap; min-width: 0; }
 @media (max-width: 389px) { header h1 .ip { display: none; } }
 header h1 span { color: rgba(27, 43, 34, 0.6); font-weight: 400; }
@@ -95,7 +100,7 @@ body.phone #col { margin-left: 28px; }
 </head>
 <body>
 <header>
-  <svg class="je" viewBox="2 6 81 96" role="img" aria-label="John Edward"><path d="M14 34H26V84Q26 98 12 98H6V87H9Q14 87 14 82Z" fill="currentColor"/><circle cx="20" cy="18" r="7.5" fill="#6A5CFF"/><path d="M35.5 57H73.5A19 19 0 1 0 69.1 69.2" fill="none" stroke="currentColor" stroke-width="11"/></svg>
+  <a class="home" href="https://johnedwarda.github.io/" aria-label="Back to the portfolio"><svg class="je" viewBox="2 6 81 96" aria-hidden="true"><path d="M14 34H26V84Q26 98 12 98H6V87H9Q14 87 14 82Z" fill="currentColor"/><circle cx="20" cy="18" r="7.5" fill="#6A5CFF"/><path d="M35.5 57H73.5A19 19 0 1 0 69.1 69.2" fill="none" stroke="currentColor" stroke-width="11"/></svg></a><span class="sep" aria-hidden="true">/</span>
   <h1>bskt</h1>
   <button id="back" class="pill" type="button"><span>Back</span><span class="dot"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M10.5 10.5 3.5 3.5M3.5 9V3.5H9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
 </header>
@@ -197,6 +202,11 @@ ${runtime}
   });
   fit();
   window.addEventListener('resize', fit);
+  // the je mark at the top left does the same as Back
+  // je does the same as Back; opened directly (no history), it simply follows its link to the portfolio
+  document.querySelector('header .home').addEventListener('click', function (e) {
+    if (window.history.length > 1 || document.referrer) { e.preventDefault(); document.getElementById('back').click(); }
+  });
   if (document.fonts) document.fonts.ready.then(fit);
   // case study: sections rise in as they scroll into view (in the column on desktop, the page on phones)
   if (window.gsap && window.ScrollTrigger && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
