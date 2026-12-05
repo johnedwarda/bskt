@@ -41,6 +41,10 @@ header h1 { margin: 0; font: inherit; white-space: nowrap; min-width: 0; }
 header h1 span { color: rgba(27, 43, 34, 0.6); font-weight: 400; }
 @media (max-width: 519px) { header { padding: 12px 16px; font-size: 15px; } }
 main { flex: 1 1 auto; min-height: 0; display: flex; justify-content: center; align-items: center; gap: 64px; padding: 0 0 24px; }
+#col { flex: none; display: flex; flex-direction: column; }
+/* label above the phone, level with the case study's label */
+.pk { margin: 0 0 2px; padding-top: 24px; font-size: 13px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pill); }
+body.stack .pk { padding-top: 0; }
 #wrap { position: relative; flex: none; }
 #phone { position: absolute; left: 0; top: 0; width: 390px; height: 844px; transform-origin: 0 0; border-radius: 48px; overflow: hidden;
   background: #F5F3EC; box-shadow: 0 0 0 10px #1B2B22, 0 30px 80px rgba(27, 43, 34, 0.28); }
@@ -50,7 +54,7 @@ main { flex: 1 1 auto; min-height: 0; display: flex; justify-content: center; al
 #back:hover { background: color-mix(in srgb, #1B2B22 12%, transparent); }
 #back .dot { width: 32px; height: 32px; border-radius: 16px; background: #3B2BEF; color: #FFFFFF; display: grid; place-items: center;
   transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
-#back:hover .dot { transform: translateX(-3px); }
+#back:hover .dot { transform: translate(-2px, -2px); }
 #back:active .dot { transform: scale(0.92); }
 #back:focus-visible { outline: 2px solid #3B2BEF; outline-offset: 3px; }
 @media (max-width: 519px) { #back { height: 40px; border-radius: 20px; padding: 0 6px 0 16px; gap: 10px; font-size: 14px; } #back .dot { width: 28px; height: 28px; border-radius: 14px; } }
@@ -92,9 +96,9 @@ body.stack main { flex-direction: column; align-items: center; gap: 8px; padding
 <header>
   <svg class="je" viewBox="2 6 81 96" role="img" aria-label="John Edward"><path d="M14 34H26V84Q26 98 12 98H6V87H9Q14 87 14 82Z" fill="currentColor"/><circle cx="20" cy="18" r="7.5" fill="#6A5CFF"/><path d="M35.5 57H73.5A19 19 0 1 0 69.1 69.2" fill="none" stroke="currentColor" stroke-width="11"/></svg>
   <h1>bskt <span>· <span class="ip">interactive </span>prototype</span></h1>
-  <button id="back" class="pill" type="button"><span>Back</span><span class="dot"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M11.5 7H2.5M6 3.5 2.5 7 6 10.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+  <button id="back" class="pill" type="button"><span>Back</span><span class="dot"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M10.5 10.5 3.5 3.5M3.5 9V3.5H9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
 </header>
-<main><div id="wrap"><div id="phone"></div></div>
+<main><div id="col"><p class="pk">Interactive prototype</p><div id="wrap"><div id="phone"></div></div></div>
 <article id="case" aria-labelledby="case-title">
   <p class="kicker">Case study</p>
   <h2 id="case-title">bskt</h2>
@@ -174,12 +178,13 @@ ${runtime}
     document.body.classList.toggle('phone', w < 520);
     var hh = header.offsetHeight, h = window.innerHeight - hh;
     var pad = w < 600 ? 40 : 64;
-    var s = Math.min(1, (w - pad) / 410, (h - pad) / 864);
+    var L = (stack ? 0 : 24) + 16 + 2 + 12; // the label above the phone
+    var s = Math.min(1, (w - pad) / 410, (h - pad - L) / 864);
     phone.style.transform = 'scale(' + s + ')';
     wrap.style.width = 390 * s + 'px';
     wrap.style.height = 844 * s + 'px';
-    wrap.style.margin = 10 * s + 'px';
-    kase.style.height = stack ? '' : (864 * s) + 'px';
+    wrap.style.margin = (12 + 10 * s) + 'px ' + 10 * s + 'px ' + 10 * s + 'px';
+    kase.style.height = stack ? '' : (L + 864 * s) + 'px';
   }
   // Same as the browser's Back button; if this page was opened in a new tab, return to the page that linked here.
   back.addEventListener('click', function () {
