@@ -31,7 +31,7 @@ const html = `<!doctype html>
 :root { --ink: #1B2B22; --muted: rgba(27, 43, 34, 0.62); --line: rgba(27, 43, 34, 0.14); --pill: #3B2BEF; --on-pill: #FFFFFF; --on: #245A3D; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
-body { background: #E6E2D6; color: var(--ink); font-family: Inter, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; display: flex; flex-direction: column; }
+body { background: #D9E2D1; color: var(--ink); font-family: Inter, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; display: flex; flex-direction: column; }
 body.stack, html.stack { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; overscroll-behavior: auto; }
 header { position: relative; flex: none; z-index: 4; padding: 16px 20px; display: flex; align-items: center; gap: 10px;
   color: #1B2B22; font: 600 17px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -0.01em; }
