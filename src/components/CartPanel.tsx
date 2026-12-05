@@ -87,7 +87,7 @@ export function CartPanel({ open, W, bottom, onRequestClose, onClosed, onCheckou
               {cart.map(({ c, mine }) => (
                 <View key={c.id} style={[styles.row, { backgroundColor: tileOf(c.catalog_key) }]}>
                   <Illo kind={c.kind} size={40} letter={letterOf(c)} shape={c.shape} />
-                  <Text style={{ flex: 1, fontFamily: F.medium, fontSize: 15, color: C.ink }} numberOfLines={2}>{displayName(c)} · {qtyLabel(c)}</Text>
+                  <Text style={{ flex: 1, fontFamily: F.medium, fontSize: 15, color: C.ink }} numberOfLines={2}>{displayName(c)}{c.qty > 0 ? ` · ${qtyLabel(c)}` : ''}</Text>
                   {mine ? (
                     <Pressable accessibilityRole="button" accessibilityLabel={`Put ${displayName(c)} back on the list`} onPress={() => { haptic.tick(); putBack(c.id); }} style={styles.putBack}>
                       <IconUndo size={16} color={C.ink} width={2.2} />

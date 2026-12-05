@@ -412,13 +412,13 @@ a{color:#245A3D}a:hover{color:#1B2B22}
       <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
         <sc-for list="{{g.items}}" as="item" hint-placeholder-count="6">
           <div data-tile-id="{{item.id}}" style="position: relative; z-index: {{item.z}}; background: {{item.tileBg}}; border: 1px solid rgba(27, 43, 34, 0.06); border-radius: 18px; padding: 10px 6px 12px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; opacity: {{item.opacity}}; transform: scale({{item.pop}}); transition: {{item.tileTr}}">
-            <button onClick="{{item.open}}" onPointerDown="{{item.down}}" aria-label="{{item.fullName}}, {{item.qty}}. Drag to the cart, or open details" style="border: 0; background: transparent; padding: 0; text-align: center; color: #1B2B22; font-family: Inter, sans-serif; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: grab; touch-action: none; user-select: none; width: 100%">
+            <button onClick="{{item.open}}" onPointerDown="{{item.down}}" aria-label="{{item.fullName}}{{item.qtyAria}}. Drag to the cart, or open details" style="border: 0; background: transparent; padding: 0; text-align: center; color: #1B2B22; font-family: Inter, sans-serif; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: grab; touch-action: none; user-select: none; width: 100%">
               <dc-import name="Illo" kind="{{item.kind}}" letter="{{item.letter}}" size="56" hint-size="56px,56px"></dc-import>
               <span style="font-size: 14px; font-weight: 600; line-height: 1.2; color: #1B2B22">{{item.name}}</span>
               <sc-if value="{{item.rowV}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; line-height: 1.2; color: #245A3D; font-weight: 600; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%">{{item.variantLine}}</span></sc-if>
               <sc-if value="{{item.rowN}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; line-height: 1.3; color: #4F5E55; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%">{{item.noteLine}}</span></sc-if>
             </button>
-            <span style="font-size: 12px; font-weight: 600; color: #1B2B22; margin-top: auto; padding-top: 2px">{{item.qty}}</span>
+            <span style="font-size: 12px; font-weight: 600; color: #1B2B22; margin-top: auto; padding-top: 2px">{{item.qtyLine}}</span>
             <sc-if value="{{item.isMust}}" hint-placeholder-val="{{ false }}">
               <svg role="img" aria-label="Must buy" width="16" height="16" viewBox="0 0 24 24" style="position: absolute; top: 9px; right: 9px; pointer-events: none"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z" style="fill: {{item.starFill}}; stroke: {{item.starFill}}; stroke-width: 2; stroke-linejoin: round"></path></svg>
             </sc-if>
@@ -518,7 +518,7 @@ a{color:#245A3D}a:hover{color:#1B2B22}
         <sc-for list="{{cartPanel}}" as="item" hint-placeholder-count="2">
           <div style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 4px 0 12px; border-radius: 30px; background: {{item.tileBg}}">
             <dc-import name="Illo" kind="{{item.kind}}" letter="{{item.letter}}" size="40" hint-size="40px,40px"></dc-import>
-            <span style="flex: 1; font-size: 15px; font-weight: 500">{{item.fullName}} · {{item.qty}}</span>
+            <span style="flex: 1; font-size: 15px; font-weight: 500">{{item.fullName}}{{item.qtyDot}}</span>
             <sc-if value="{{item.notMine}}" hint-placeholder-val="{{ false }}">
               <span style="flex: none; font-size: 13px; color: #4F5E55; padding-right: 10px">{{item.owner}} added</span>
             </sc-if>
@@ -708,10 +708,10 @@ a{color:#245A3D}a:hover{color:#1B2B22}
         <input id="co-note" inputmode="{{co.im}}" value="{{co.note}}" onChange="{{co.onNote}}" onFocus="{{co.focusNote}}" onPointerDown="{{co.noKb}}" placeholder="Brand, size, anything" autocomplete="off" style="flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: transparent; font-family: Inter, sans-serif; font-size: 15px; color: #1B2B22">
       </div>
       <div style="display: flex; align-items: center; gap: 8px">
-        <div role="group" aria-label="Quantity" style="flex: none; width: 132px; height: 44px; box-sizing: border-box; padding: 4px; border-radius: 22px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E2DED2; display: flex; align-items: center; justify-content: space-between">
-          <button onClick="{{co.dec}}" aria-label="Decrease quantity" style="width: 36px; height: 36px; border-radius: 18px; border: 0; background: #EEF3EF; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14" style="stroke: #1B2B22; stroke-width: 2.5; stroke-linecap: round"></path></svg></button>
-          <span style="min-width: 44px; text-align: center; font-size: 16px; font-weight: 600">{{co.n}}</span>
-          <button onClick="{{co.inc}}" aria-label="Increase quantity" style="width: 36px; height: 36px; border-radius: 18px; border: 0; background: #2E6B4A; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" style="stroke: #FFFFFF; stroke-width: 2.5; stroke-linecap: round"></path></svg></button>
+        <div role="group" aria-label="Quantity" style="flex: none; width: 132px; height: 44px; box-sizing: border-box; padding: 4px; border-radius: 22px; background: #FFFFFF; box-shadow: {{co.qtyRing}}; display: flex; align-items: center; justify-content: space-between">
+          <button onClick="{{co.dec}}" aria-label="Decrease quantity" aria-disabled="{{co.decOff}}" style="flex: none; width: 36px; height: 36px; border-radius: 18px; border: 0; background: #EEF3EF; opacity: {{co.decOp}}; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14" style="stroke: #1B2B22; stroke-width: 2.5; stroke-linecap: round"></path></svg></button>
+          <input id="co-qty" aria-label="Quantity in {{co.unit}}" inputmode="{{co.im}}" value="{{co.qtyText}}" onChange="{{co.onQty}}" onFocus="{{co.focusQty}}" onPointerDown="{{co.noKb}}" placeholder="Qty" autocomplete="off" style="flex: 1; min-width: 0; width: 44px; height: 100%; border: 0; outline: none; background: transparent; padding: 0; text-align: center; font-family: Inter, sans-serif; font-size: 16px; font-weight: 600; color: #1B2B22">
+          <button onClick="{{co.inc}}" aria-label="Increase quantity" style="flex: none; width: 36px; height: 36px; border-radius: 18px; border: 0; background: #EEF3EF; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" style="stroke: #1B2B22; stroke-width: 2.5; stroke-linecap: round"></path></svg></button>
         </div>
         <div style="flex: 1; min-width: 0; height: 44px; box-sizing: border-box; padding: 4px; border-radius: 22px; background: #E9E6DC; display: flex">
           <sc-for list="{{co.segs}}" as="u" hint-placeholder-count="2">
@@ -1626,7 +1626,14 @@ class Component extends DCLogic {
       if (s === 'add') setTimeout(() => { const el = document.getElementById('proto-add-input'); if (el) { el.setAttribute('inputmode', 'none'); el.focus(); } }, 80);
     };
 
-    const qtyOf = (i) => i.n + ' ' + i.unit;
+    // a quantity of 0 means none was given (how an item starts the first time it's added): it shows nothing
+    const qtyOf = (i) => (i.n > 0 ? i.n + ' ' + i.unit : '');
+    // the stepper's step follows the unit, so switching 500 g to pcs doesn't leave it stepping by 50
+    const stepOf = (u) => (u === 'g' || u === 'ml' ? 50 : u === 'kg' || u === 'L' ? 0.5 : 1);
+    // switching unit: weight and volume convert (500 g -> 0.5 kg), counts keep the number (2 pack -> 2 bag),
+    // and across kinds (500 g -> pcs) the quantity is cleared rather than becoming 500 pcs
+    const MEASURE = { g: ['w', 1], kg: ['w', 1000], ml: ['v', 1], L: ['v', 1000] };
+    const nForUnit = (n, from, to) => { if (!(n > 0) || from === to) return n; const a = MEASURE[from], b = MEASURE[to]; if (a && b) return a[0] === b[0] ? Math.round(n * a[1] / b[1] * 1000) / 1000 : 0; return a || b ? 0 : n; };
     const TILE = {
       apples: '#FCE4E0', bananas: '#FCF3CF', avocado: '#E5F0D6', spinach: '#DDEFD9', tomatoes: '#FDE3DC',
       milk: '#E1ECFA', oatmilk: '#F1EADD', yogurt: '#FBE6EC', butter: '#FDF4D3', eggs: '#F8EFE2',
@@ -1681,6 +1688,9 @@ class Component extends DCLogic {
       variant: i.variant || '',
       hasVariant: !!i.variant,
       qty: qtyOf(i),
+      qtyLine: qtyOf(i) || NB,
+      qtyAria: i.n > 0 ? ', ' + qtyOf(i) : '',
+      qtyDot: i.n > 0 ? ' · ' + qtyOf(i) : '',
       tileBg: tileOf(i.id),
       hasNote: !!i.note,
       tickLabel: i.done ? 'Put ' + i.name + ' back on the list' : 'Tick off ' + i.name,
@@ -1792,7 +1802,7 @@ class Component extends DCLogic {
           opacity: isOn || inCart ? '0.5' : '1',
           dim: isOn || inCart ? '0.45' : '1',
           qtyText: qtyOf(c), hasQty: true,
-          variantLine: c.variant || NB, noteLine: c.note || NB, qtyLine: qtyOf(c),
+          variantLine: c.variant || NB, noteLine: c.note || NB, qtyLine: qtyOf(c) || NB,
           noteText: c.note || '', hasNote: !!c.note,
           ariaLabel: isOn ? dname(c) + ', already on the list. Edit' : (inCart ? dname(c) + ', already in the cart. Edit' : 'Add ' + dname(c)),
           add: (e) => {
@@ -1832,7 +1842,8 @@ class Component extends DCLogic {
       (TYPES[r.id] || r.types || []).forEach((x) => { if (vk(x) && !t.some((y) => vk(y) === vk(x))) t.push(x); });
       return t;
     };
-    const qtyFor = (src) => amount ? { n: amount, unit: unit || (src ? src.unit : 'pcs') } : { n: src ? src.n : 1, unit: src ? src.unit : 'pcs' };
+    // the first time an item is added (no record of it yet) it has no quantity, unless one was typed ("2 l oat milk")
+    const qtyFor = (src) => amount ? { n: amount, unit: unit || (src ? src.unit : 'pcs') } : { n: src && items[src.id] ? src.n : 0, unit: src ? src.unit : 'pcs' };
     const unitsWith = (src, u) => (src && src.units.indexOf(u) >= 0 ? src.units : [u].concat(src ? src.units : []));
     const prettyName = nq ? nq.charAt(0).toUpperCase() + nq.slice(1) : '';
     const closeKb = () => { const inp = document.getElementById('proto-add-input'); if (inp) inp.blur(); };
@@ -1872,7 +1883,7 @@ class Component extends DCLogic {
       if (items[d.id] && items[d.id].on) { editOf(d.id); return d.id; }
       // start the fly while the tapped tile is still on screen (adding clears the search, which removes it)
       if (e && e.currentTarget) this.flyFrom(d.id, e, 'cond', srcOff || 22);
-      addItem(d.id, d, dname(d) + ' · ' + d.n + ' ' + d.unit);
+      addItem(d.id, d, dname(d) + (d.n > 0 ? ' · ' + qtyOf(d) : ''));
       return d.id;
     };
     const putOn = (r, variant, e, al) => putDraft(draftFor(r, variant, false, al), e);
@@ -1889,7 +1900,7 @@ class Component extends DCLogic {
         name: label, variant: v || '', hasVariant: !!v, isNewType: false, isOn, inCart,
         // in the cart isn't dimmed: tapping puts a second copy on the list
         opacity: isOn ? '0.5' : '1', dim: isOn ? '0.45' : '1',
-        hasQty: true, hasNote: !!(c && c.note), variantLine: v || NB, noteLine: (c && c.note) || NB, qtyLine: qq.n + ' ' + qq.unit,
+        hasQty: true, hasNote: !!(c && c.note), variantLine: v || NB, noteLine: (c && c.note) || NB, qtyLine: qtyOf(qq) || NB,
         ariaLabel: isOn ? nm + ', already on the list. Edit' : (inCart ? 'Add another ' + nm + ' (one is in the cart)' : 'Add ' + nm),
         add: (e) => { if (isOn) { editOf(c.id); return; } putOn(r, v, e, al); },
         // custom (typed-in) items that aren't on the list can be dropped from suggestions for good
@@ -2010,7 +2021,7 @@ class Component extends DCLogic {
         sug = [{
           id: 'typed', kind: 'generic', letter: prettyName.charAt(0), name: prettyName, variant: '', hasVariant: false,
           isNewType: false, isOn: false, inCart: false, opacity: '1', dim: '1', hasQty: true, hasNote: false, variantLine: NB, noteLine: NB,
-          qtyLine: qq.n + ' ' + qq.unit, ariaLabel: 'Add ' + prettyName,
+          qtyLine: qtyOf(qq) || NB, ariaLabel: 'Add ' + prettyName,
           add: (e) => { putDraft(newDraft(), e); }
         }];
         enter = () => putDraft(newDraft());
@@ -2030,13 +2041,15 @@ class Component extends DCLogic {
       .map((i) => ({ i, st: statusOf(i) }))
       .filter((x) => x.st.due <= 3)
       .sort((a, b) => a.st.due - b.st.due)
-      .map(({ i, st }) => ({ ...i, ...st, fullName: dname(i), variant: i.variant || '', variantLine: i.variant || NB, noteLine: i.note || NB, qtyLine: qtyOf(i), hasVariant: !!i.variant, add: (e) => { if (this._coOpenAtDown) { this._coOpenAtDown = false; return; } upd(i.id, { on: true, done: false, by: 'you' }); this.flyFrom(i.id, e, 'tile', 32); } }));
+      .map(({ i, st }) => ({ ...i, ...st, fullName: dname(i), variant: i.variant || '', variantLine: i.variant || NB, noteLine: i.note || NB, qtyLine: qtyOf(i) || NB, hasVariant: !!i.variant, add: (e) => { if (this._coOpenAtDown) { this._coOpenAtDown = false; return; } upd(i.id, { on: true, done: false, by: 'you' }); this.flyFrom(i.id, e, 'tile', 32); } }));
 
     // the on-screen keyboard types into whichever field has focus: the search box, or Type / Note in the callout
     const coLive = !!(S.coId && items[S.coId] && items[S.coId].on && ((screen === 'add' && !q) || (screen === 'list' && S.listKb)));
-    const kbT = coLive && (S.kbTarget === 'coType' || S.kbTarget === 'coNote') ? S.kbTarget : 'q';
+    const kbT = coLive && (S.kbTarget === 'coType' || S.kbTarget === 'coNote' || S.kbTarget === 'coQty') ? S.kbTarget : 'q';
     const fixType = (v) => { v = v.replace(/^\s+/, '').replace(/\s{2,}/g, ' '); return v ? v.charAt(0).toUpperCase() + v.slice(1) : ''; };
-    const editField = (fn) => { const it = items[S.coId]; if (kbT === 'coType') { this.setState({ coTypes: true, items: { ...items, [S.coId]: { ...it, variant: fixType(fn(it.variant || '')) } } }); } else upd(S.coId, { note: fn(it.note || ''), noteAt: Date.now() }); };
+    // the quantity takes digits and one decimal point; empty = no quantity
+    const qtyClean = (v) => v.replace(',', '.').replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1').slice(0, 7);
+    const editField = (fn) => { const it = items[S.coId]; if (kbT === 'coQty') { const d = qtyClean(fn(S.coQtyDraft != null ? S.coQtyDraft : (it.n > 0 ? String(it.n) : ''))); this.setState({ coQtyDraft: d, items: { ...items, [S.coId]: { ...it, n: Number(d) > 0 ? Number(d) : 0 } } }); return; } if (kbT === 'coType') { this.setState({ coTypes: true, items: { ...items, [S.coId]: { ...it, variant: fixType(fn(it.variant || '')) } } }); } else upd(S.coId, { note: fn(it.note || ''), noteAt: Date.now() }); };
     const press = (t) => () => { if (kbT !== 'q') { editField((s) => s + t); return; } set({ q: q + t, ...(S.coId ? { coId: null, coTypes: false, items: this.coSettle(items) } : {}) }); };
     const keyRow = (letters) => letters.split('').map((c) => ({ text: c, label: c, flex: '1', bg: '#FFFFFF', fg: '#1B2B22', size: 18, press: press(c) }));
     const keyRows = [
@@ -2059,14 +2072,14 @@ class Component extends DCLogic {
         position: cur.isNew ? 'New item' : cur.group,
         orderText: cur.isNew ? 'We’ll learn its place in your trip' : 'Usually #' + (pos + 1) + ' in your trip',
         n: cur.n,
-        dec: () => upd(cur.id, { n: Math.max(cur.step, cur.n - cur.step) }),
-        inc: () => upd(cur.id, { n: cur.n + cur.step }),
+        dec: () => upd(cur.id, { n: Math.max(0, cur.n - stepOf(cur.unit)) }),
+        inc: () => upd(cur.id, { n: (cur.n > 0 ? cur.n : 0) + stepOf(cur.unit) }),
         segs: cur.units.map((u) => ({
           label: u, pressed: u === cur.unit ? 'true' : 'false',
           bg: u === cur.unit ? '#FFFFFF' : 'transparent',
           fg: u === cur.unit ? '#1B2B22' : '#4F5E55',
           weight: u === cur.unit ? '600' : '500',
-          pick: () => upd(cur.id, { unit: u })
+          pick: () => upd(cur.id, { unit: u, n: nForUnit(cur.n, cur.unit, u), step: stepOf(u) })
         })),
         note: cur.note || '',
         onNote: (e) => upd(cur.id, { note: e.target.value }),
@@ -2366,6 +2379,7 @@ class Component extends DCLogic {
           typeErr: dup ? dname(it) + ' is already ' + (dup.done ? 'in the cart' : 'on the list') + '.' : '',
           typeRing: dup ? 'inset 0 0 0 1.5px #A8432E' : ((screen === 'list' ? !!S.listKb : !S.kbHidden) && kbT === 'coType' ? 'inset 0 0 0 1.5px #2E6B4A' : 'inset 0 0 0 1px #E2DED2'),
           noteRing: (screen === 'list' ? !!S.listKb : !S.kbHidden) && kbT === 'coNote' ? 'inset 0 0 0 1.5px #2E6B4A' : 'inset 0 0 0 1px #E2DED2',
+          qtyRing: (screen === 'list' ? !!S.listKb : !S.kbHidden) && kbT === 'coQty' ? 'inset 0 0 0 1.5px #2E6B4A' : 'inset 0 0 0 1px #E2DED2',
           typesOpen: !!S.coTypes && tShown.length > 0, typesExpanded: S.coTypes && tShown.length > 0 ? 'true' : 'false', typesChevron: S.coTypes ? 180 : 0,
           toggleTypes: () => set({ coTypes: !S.coTypes, coShapes: null }),
           typeOpts: (() => {
@@ -2383,13 +2397,21 @@ class Component extends DCLogic {
           })(),
           focusType: (e) => { if (screen === 'list') { if (e && e.target) e.target.setAttribute('inputmode', 'none'); set({ listKb: true, kbTarget: 'coType', coTypes: true }); return; } if (e && e.target) e.target.setAttribute('inputmode', 'none'); set({ kbHidden: false, kbTarget: 'coType', coTypes: true }); },
           focusNote: (e) => { if (screen === 'list') { if (e && e.target) e.target.setAttribute('inputmode', 'none'); set({ listKb: true, kbTarget: 'coNote', coTypes: false }); return; } if (e && e.target) e.target.setAttribute('inputmode', 'none'); set({ kbHidden: false, kbTarget: 'coNote', coTypes: false }); },
+          focusQty: (e) => { if (e && e.target) { e.target.setAttribute('inputmode', 'none'); e.target.select(); } if (screen === 'list') { set({ listKb: true, kbTarget: 'coQty', coTypes: false, coQtyDraft: null }); return; } set({ kbHidden: false, kbTarget: 'coQty', coTypes: false, coQtyDraft: null }); },
+          // typing on a real keyboard works too
+          onQty: (e) => { const d = qtyClean(e.target.value); this.setState({ kbTarget: 'coQty', coQtyDraft: d, items: { ...items, [id]: { ...it, n: Number(d) > 0 ? Number(d) : 0 } } }); },
+          qtyText: kbT === 'coQty' && S.coQtyDraft != null ? S.coQtyDraft : (it.n > 0 ? String(it.n) : ''),
+          unit: it.unit,
+          decOff: it.n > 0 ? 'false' : 'true', decOp: it.n > 0 ? '1' : '0.4',
           n: it.n,
-          dec: () => upd(id, { n: Math.max(it.step || 1, it.n - (it.step || 1)) }),
-          inc: () => upd(id, { n: it.n + (it.step || 1) }),
+          // − and + look the same; − dims when there's no quantity, and from one step it clears it
+          dec: () => { if (!(it.n > 0)) return; this.setState({ coQtyDraft: null }); upd(id, { n: Math.max(0, it.n - stepOf(it.unit)) }); },
+          inc: () => { this.setState({ coQtyDraft: null }); upd(id, { n: (it.n > 0 ? it.n : 0) + stepOf(it.unit) }); },
           segs: (it.units || [it.unit]).map((u) => ({
             label: u, pressed: u === it.unit ? 'true' : 'false',
             bg: u === it.unit ? '#FFFFFF' : 'transparent', ring: 'none', fg: u === it.unit ? '#1B2B22' : '#4F5E55', weight: u === it.unit ? '600' : '500',
-            pick: () => upd(id, { unit: u })
+            pick: () => { if (u === it.unit) return; this.setState({ coQtyDraft: null }); upd(id, { unit: u, n: nForUnit(it.n, it.unit, u), step: stepOf(u) }); }
+
           })),
           note: it.note || '',
           onNote: (e) => upd(id, { note: e.target.value, noteAt: Date.now() }),

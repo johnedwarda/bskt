@@ -8,14 +8,14 @@ import { shownName } from '@/lib/addSearch';
 import { deepen, tileOf } from '@/lib/catalog';
 import { letterOf } from '@/lib/derive';
 import { BOUNCE, MS } from '@/lib/motion';
-import { formatNum } from '@/lib/parse';
+import { qtyText } from '@/lib/parse';
 import type { Item } from '@/lib/types';
 import { C, F } from '@/theme';
 import { IconEdit, IconStar, IconTrash } from './icons';
 import { Illo } from './Illo';
 
 const NB = ' ';
-export const qtyLabel = (i: { qty: number; unit: string }) => `${formatNum(i.qty)} ${i.unit}`;
+export const qtyLabel = qtyText; // '' when no quantity was given
 
 // Keep a type / note line in a row only if some tile in that row has one (rows stay aligned).
 export function rowFlags<T extends { variant?: string; note?: string }>(arr: T[], perRow: number) {
@@ -138,7 +138,7 @@ export function ListTile({ item, width, showVariant, showNote, faded, hidden, po
           onLayout={(e) => { tw.value = e.nativeEvent.layout.width; th.value = e.nativeEvent.layout.height; }}
           accessible
           accessibilityRole="button"
-          accessibilityLabel={`${item.variant ? item.variant + ' ' + name.toLowerCase() : name}${item.must_buy ? ' (must buy)' : ''}, ${qtyLabel(item)}`}
+          accessibilityLabel={`${item.variant ? item.variant + ' ' + name.toLowerCase() : name}${item.must_buy ? ' (must buy)' : ''}${item.qty > 0 ? ', ' + qtyLabel(item) : ''}`}
           accessibilityHint="Opens quick edit. Drag to the cart to tick it off."
           accessibilityActions={[{ name: 'activate' }, { name: 'cart', label: 'Put in cart' }]}
           onAccessibilityAction={(e) => (e.nativeEvent.actionName === 'cart' ? onCart(item) : onTap(item))}
@@ -162,7 +162,7 @@ export function TileFace({ item, showVariant, showNote }: { item: Item; showVari
       <Text style={styles.name} numberOfLines={2}>{shownName(item)}</Text>
       {showVariant && <Text style={styles.variant} numberOfLines={1}>{item.variant || NB}</Text>}
       {showNote && <Text style={styles.note} numberOfLines={1}>{item.note || NB}</Text>}
-      <Text style={styles.qty}>{qtyLabel(item)}</Text>
+      <Text style={styles.qty}>{qtyLabel(item) || NB}</Text>
     </>
   );
 }
@@ -195,7 +195,7 @@ export function DueTile({ item, width, showVariant, showNote, hidden, qty, onAdd
         <Text style={styles.name} numberOfLines={1}>{name}</Text>
         {showVariant && <Text style={styles.variant} numberOfLines={1}>{item.variant || NB}</Text>}
         {showNote && <Text style={styles.dueNote} numberOfLines={1}>{item.note || NB}</Text>}
-        <Text style={styles.dueQty} numberOfLines={1}>{qty ?? qtyLabel(item)}</Text>
+        <Text style={styles.dueQty} numberOfLines={1}>{(qty ?? qtyLabel(item)) || NB}</Text>
       </Pressable>
     </View>
   );
@@ -237,7 +237,7 @@ export function SugTile(p: SugProps) {
             <Text style={[styles.name, { fontSize: 12 }]} numberOfLines={1}>{p.label}</Text>
             {p.showVariant && <Text style={[styles.variant, { fontSize: 11, lineHeight: 13 }]} numberOfLines={1}>{p.variant || NB}</Text>}
             {p.showNote && <Text style={[styles.dueNote, { fontSize: 10 }]} numberOfLines={1}>{p.note || NB}</Text>}
-            <Text style={[styles.dueQty, { fontSize: 11 }]} numberOfLines={1}>{p.qty}</Text>
+            <Text style={[styles.dueQty, { fontSize: 11 }]} numberOfLines={1}>{p.qty || NB}</Text>
           </View>
           {p.active === 'on' && <Badge label="On list" bg={C.greenText} small />}
           {p.active === 'cart' && <Badge label="In cart" bg={C.danger} small />}

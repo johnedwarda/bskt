@@ -23,8 +23,19 @@ export function parseQty(s: string): { qty: number; unit: string } {
   return m ? { qty: Number(m[1]), unit: m[2] || 'pcs' } : { qty: 1, unit: 'pcs' };
 }
 
-// Step for the quantity stepper.
-export const stepFor = (unit: string) => (unit === 'g' || unit === 'ml' ? 50 : 1);
+// Step for the quantity stepper: it follows the unit that's picked.
+export const stepFor = (unit: string) => (unit === 'g' || unit === 'ml' ? 50 : unit === 'kg' || unit === 'L' ? 0.5 : 1);
+
+// The quantity after the unit changes. Weight and volume convert (500 g -> 0.5 kg); between two
+// counts (pcs -> pack) the number stays; across kinds (g -> pcs) the amount means nothing any more,
+// so it is cleared (0 = no quantity) rather than turning 500 g into 500 pcs.
+const MEASURE: Record<string, [string, number]> = { g: ['w', 1], kg: ['w', 1000], ml: ['v', 1], L: ['v', 1000] };
+export function qtyForUnit(qty: number, from: string, to: string): number {
+  if (!(qty > 0) || from === to) return qty;
+  const a = MEASURE[from], b = MEASURE[to];
+  if (a && b) return a[0] === b[0] ? Math.round((qty * a[1]) / b[1] * 1000) / 1000 : 0;
+  return a || b ? 0 : qty;
+}
 
 export const tileOf = (catalogKey: string | null | undefined) =>
   (catalogKey && CATALOG_BY_ID[catalogKey]?.tile) || DEFAULT_TILE;

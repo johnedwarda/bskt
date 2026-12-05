@@ -10,7 +10,8 @@ export const cap = (t: string) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : 
 export const displayName = (i: { name: string; variant?: string }) =>
   i.variant ? `${i.variant} ${i.name.toLowerCase()}` : i.name;
 
-export const qtyText = (i: { qty: number; unit: string }) => `${formatNum(i.qty)} ${i.unit}`;
+// A quantity of 0 means none was given: it shows nothing.
+export const qtyText = (i: { qty: number; unit: string }) => (i.qty > 0 ? `${formatNum(i.qty)} ${i.unit}` : '');
 
 export function formatNum(n: number) {
   return Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100);

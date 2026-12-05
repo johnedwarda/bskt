@@ -176,7 +176,7 @@ Contents, top to bottom
 - Colours: the card is the screen background colour (#F5F3EC) with a light border and no shadow; fields are white with a light border.
 - Type: field with a dropdown of known types; ones on the list are greyed with “on list” (ones only in the cart can be picked). Tapping the field opens the dropdown (the chevron toggles it too). While typing, it narrows to types matching the text (word-prefix); it hides when nothing matches and closes when a type is picked or Note is tapped.
 - Note: field.
-- Quantity stepper (white; − on green tint, + green) and unit selector (beige track; the selected unit is a white chip).
+- Quantity stepper (white; − and + look the same: green-tint circles with an ink icon; − dims when there is no quantity) and unit selector (beige track; the selected unit is a white chip). The number between them can be typed (number keyboard; empty = no quantity). A new item starts with no quantity (the field shows a grey “Qty”); + from there gives one step. The step follows the unit: 50 for g and ml, 0.5 for kg and L, 1 otherwise. Switching unit converts within weight or volume (500 g → 0.5 kg), keeps the number between counts (2 pack → 2 bag), and clears it across kinds (500 g → pcs: no quantity).
 - Remove · Done. Remove is the same width as the stepper above it (132px); Done (green) fills the rest, lining up with the unit selector.
 - Controls are 44px tall in a card with 42px corners and 20px padding (concentric).
 

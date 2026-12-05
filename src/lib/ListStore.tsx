@@ -247,7 +247,7 @@ export function ListProvider({ listId, children }: { listId: string; children: R
     const now = new Date().toISOString();
     const ps: Purchase[] = cart.map((i) => ({
       id: Crypto.randomUUID(), item_id: i.id, list_id: listId, bought_by: i.cart_by ?? me,
-      bought_at: before !== undefined && i.carted_at ? i.carted_at : now, qty: i.qty, unit: i.unit,
+      bought_at: before !== undefined && i.carted_at ? i.carted_at : now, qty: i.qty > 0 ? i.qty : null, unit: i.qty > 0 ? i.unit : null,
     }));
     const ids = cart.map((i) => i.id);
     setPurchases((xs) => [...ps, ...xs]);

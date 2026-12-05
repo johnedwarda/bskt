@@ -10,7 +10,7 @@ import Animated, { interpolateColor, ReduceMotion, type SharedValue, useAnimated
 import { scheduleOnRN } from 'react-native-worklets';
 import Svg, { Path } from 'react-native-svg';
 import { displayName, familyKey, shownName, vk } from '@/lib/addSearch';
-import { CATALOG_BY_ID, deepen, tileOf } from '@/lib/catalog';
+import { CATALOG_BY_ID, deepen, qtyForUnit, stepFor, tileOf } from '@/lib/catalog';
 import { byOrder, letterOf } from '@/lib/derive';
 import { useList } from '@/lib/ListStore';
 import { CSS_EASE, EASE, MS, SHRINK } from '@/lib/motion';
@@ -18,7 +18,7 @@ import { cap, formatNum } from '@/lib/parse';
 import { rhythmOf, statusOf } from '@/lib/rhythm';
 import type { Item } from '@/lib/types';
 import { C, F } from '@/theme';
-import { IconCheck, IconChevron, IconClock, IconPerson, IconPlus, IconRoute, IconStar, IconTrash } from './icons';
+import { IconCheck, IconChevron, IconClock, IconMinus, IconPerson, IconPlus, IconRoute, IconStar, IconTrash } from './icons';
 import { Illo, SHAPE_OPTIONS } from './Illo';
 import { EditBadge } from './Tiles';
 
@@ -39,8 +39,8 @@ type Props = {
   onHeight: (h: number) => void;
   onDone: () => void;         // Done
   onExited: () => void;
-  onField: (f: 'type' | 'note' | null) => void;
-  onFieldDone?: () => void;   // keyboard "done" in Type / Note
+  onField: (f: 'type' | 'note' | 'qty' | null) => void;
+  onFieldDone?: () => void;   // keyboard "done" in Type / Note / quantity
 };
 
 export function Callout(p: Props) {
@@ -76,7 +76,7 @@ export function Callout(p: Props) {
   const [note, setNote] = useState(it.note);
   const [typesOpen, setTypesOpen] = useState(false);
   const [shapesOpen, setShapesOpen] = useState(false);
-  const [focus, setFocus] = useState<'type' | 'note' | null>(null);
+  const [focus, setFocus] = useState<'type' | 'note' | 'qty' | null>(null);
   const openedType = useRef(it.variant);
   const typeT = useRef<ReturnType<typeof setTimeout> | null>(null);
   const noteT = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -123,7 +123,15 @@ export function Callout(p: Props) {
   useEffect(() => { if (p.closing) flushRef.current(); }, [p.closing]);
   useEffect(() => () => flushRef.current(), []);
 
-  const setField = (f: 'type' | 'note' | null) => { setFocus(f); p.onField(f); };
+  const setField = (f: 'type' | 'note' | 'qty' | null) => { setFocus(f); p.onField(f); };
+
+  // ---------- quantity ----------
+  // 0 = no quantity given (how a new item starts). The step follows the unit, so switching
+  // 500 g to pcs doesn't leave it stepping by 50.
+  const step = stepFor(it.unit);
+  const [qtyDraft, setQtyDraft] = useState('');
+  const [qtyFocused, setQtyFocused] = useState(false);
+  const setQty = (q: number) => { if (q !== it.qty) updateItem(it.id, { qty: q }); };
 
   // ---------- info (List screen only) ----------
   const r = rhythmOf(it, purchasesByItem);
@@ -289,20 +297,35 @@ export function Callout(p: Props) {
 
       {/* quantity and unit */}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <View accessibilityLabel="Quantity" style={styles.stepper}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Decrease quantity" onPress={() => { if (it.qty <= (it.step || 1)) { haptic.no(); return; } haptic.tick(); updateItem(it.id, { qty: Math.max(it.step || 1, it.qty - (it.step || 1)) }); }} style={[styles.stepBtn, { backgroundColor: C.soft }]}>
-            <Text style={{ fontFamily: F.semibold, fontSize: 20, color: C.ink, marginTop: -2 }}>−</Text>
+        <View accessibilityLabel="Quantity" style={[styles.stepper, focus === 'qty' && { borderColor: C.green, borderWidth: 1.5, padding: 3.5 }]}>
+          {/* − and + look the same; − dims when there's nothing to take away */}
+          <Pressable accessibilityRole="button" accessibilityLabel="Decrease quantity" accessibilityState={{ disabled: !(it.qty > 0) }} onPress={() => { if (!(it.qty > 0)) { haptic.no(); return; } haptic.tick(); setQty(Math.max(0, it.qty - step)); }} style={[styles.stepBtn, !(it.qty > 0) && { opacity: 0.4 }]}>
+            <IconMinus size={16} color={C.ink} />
           </Pressable>
-          <Text accessibilityLiveRegion="polite" style={{ minWidth: 44, textAlign: 'center', fontFamily: F.semibold, fontSize: 16, color: C.ink }}>{formatNum(it.qty)}</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="Increase quantity" onPress={() => { haptic.tick(); updateItem(it.id, { qty: it.qty + (it.step || 1) }); }} style={[styles.stepBtn, { backgroundColor: C.green }]}>
-            <IconPlus size={16} color={C.white} />
+          <TextInput
+            accessibilityLabel={`Quantity in ${it.unit}`}
+            value={qtyFocused ? qtyDraft : it.qty > 0 ? formatNum(it.qty) : ''}
+            onChangeText={(t) => { const c = t.replace(',', '.').replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1'); setQtyDraft(c); const n = Number(c); setQty(c && n > 0 ? n : 0); }}
+            onFocus={() => { setQtyDraft(it.qty > 0 ? formatNum(it.qty) : ''); setQtyFocused(true); setField('qty'); setTypesOpen(false); setShapesOpen(false); }}
+            onBlur={() => { setQtyFocused(false); setField(null); }}
+            onSubmitEditing={() => p.onFieldDone?.()}
+            keyboardType="decimal-pad"
+            returnKeyType="done"
+            selectTextOnFocus
+            placeholder="Qty"
+            placeholderTextColor="#8B958F"
+            maxLength={7}
+            style={styles.qtyInput}
+          />
+          <Pressable accessibilityRole="button" accessibilityLabel="Increase quantity" onPress={() => { haptic.tick(); setQty((it.qty > 0 ? it.qty : 0) + step); }} style={styles.stepBtn}>
+            <IconPlus size={16} color={C.ink} />
           </Pressable>
         </View>
         <View style={styles.seg}>
           {(it.units.length ? it.units : [it.unit]).map((u) => {
             const on = u === it.unit;
             return (
-              <Pressable key={u} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => { if (!on) haptic.tick(); updateItem(it.id, { unit: u }); }} style={[styles.segBtn, on && { backgroundColor: C.white }]}>
+              <Pressable key={u} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => { if (on) return; haptic.tick(); const q = qtyForUnit(it.qty, it.unit, u); setQtyDraft(q > 0 ? formatNum(q) : ''); updateItem(it.id, { unit: u, qty: q, step: stepFor(u) }); }} style={[styles.segBtn, on && { backgroundColor: C.white }]}>
                 <Text numberOfLines={1} style={{ fontFamily: on ? F.semibold : F.medium, fontSize: 13, color: on ? C.ink : C.muted }}>{u}</Text>
               </Pressable>
             );
@@ -375,7 +398,8 @@ const styles = StyleSheet.create({
   },
   typeOpt: { height: 40, paddingHorizontal: 14, borderRadius: 17, flexDirection: 'row', alignItems: 'center', gap: 8 },
   stepper: { width: 132, height: 44, padding: 4, borderRadius: 22, backgroundColor: C.white, borderWidth: 1, borderColor: C.line2, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  stepBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  stepBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },
+  qtyInput: { flex: 1, minWidth: 0, height: '100%', textAlign: 'center', fontFamily: F.semibold, fontSize: 16, color: C.ink, padding: 0 },
   seg: { flex: 1, height: 44, padding: 4, borderRadius: 22, backgroundColor: C.segBg, flexDirection: 'row' },
   segBtn: { flex: 1, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   info: { backgroundColor: C.white, borderWidth: 1, borderColor: C.line, borderRadius: 22, paddingVertical: 10, paddingHorizontal: 16, gap: 6 },

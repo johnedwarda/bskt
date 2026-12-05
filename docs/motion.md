@@ -66,5 +66,5 @@ Named by what happened, not by how it feels. Android uses the system's own hapti
 - Tick: quantity + / −, picking a unit, a type or a picture, putting an item back from the cart, Undo after Forget → clock tick (selection).
 - Must buy: on → toggle on (medium impact); off → toggle off (light impact).
 - Remove: Remove, Forget, deleting a list → context click (medium impact).
-- No: it can't be done: Enter on something already on the list, − at the smallest amount, picking or typing a type that's already on the list, a save that fails → reject (error).
+- No: it can't be done: Enter on something already on the list, − when there is no quantity, picking or typing a type that's already on the list, a save that fails → reject (error).
 - No haptics on taps that only open or close something (tiles, the callout, the cart panel, sheets), on scrolling, on typing, or on the automatic clear.

@@ -44,7 +44,8 @@ export function statusOf(r: Rhythm): Status | null {
   return { due, label: `In ${due}d`, bg: '#E6EFE9', fg: '#245A3D' };
 }
 
-// Suggested amount: the most common amount over the last 5 purchases; before any, the catalog default.
+// Suggested amount: the most common amount over the last 5 purchases. Before any, the amount it has
+// (or, the first time, none: qty 0, in the catalog's unit).
 export function suggestedQty(item: Pick<Item, 'id' | 'catalog_key' | 'qty' | 'unit'> | null, catalogKey: string | null, pbi: Map<string, Purchase[]>) {
   const ps = item ? (pbi.get(item.id) ?? []).slice(0, 5).filter((p) => p.qty != null && p.unit) : [];
   if (ps.length) {
@@ -54,7 +55,7 @@ export function suggestedQty(item: Pick<Item, 'id' | 'catalog_key' | 'qty' | 'un
     const [q, u] = best[0].split('|');
     return { qty: Number(q), unit: u };
   }
+  if (item) return { qty: item.qty, unit: item.unit };
   const c = catalogKey ? CATALOG_BY_ID[catalogKey] : undefined;
-  if (c) return parseQty(c.defaultQty);
-  return item ? { qty: item.qty, unit: item.unit } : { qty: 1, unit: 'pcs' };
+  return { qty: 0, unit: c ? parseQty(c.defaultQty).unit : 'pcs' };
 }

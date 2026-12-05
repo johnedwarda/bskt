@@ -9,7 +9,7 @@ The catalog is the list of items bskt knows out of the box. Data: "data/catalog.
 - "id": Stable id, also the illustration key in "data/illustrations.json".
 - "name": Display name, plural where people buy several (Bananas, Bin bags).
 - "aisle": One of the 12 aisles below.
-- "defaultQty": Amount suggested the first time, e.g. "500 g", "1 pack", "6 pcs". After the item has been bought, the suggestion becomes the most common amount over its last 5 purchases.
+- "defaultQty": e.g. "500 g", "1 pack", "6 pcs". Only its unit is used: the first time, an item is added with no quantity, in this unit. After the item has been bought, the suggestion becomes the most common amount over its last 5 purchases.
 - "tile": Pastel background colour of the item's tile.
 - "shopOrder": Position in a typical walk through the shop (aisle order, then item order). Used until a household's own shopping order has been learned.
 - "aliases": Other names search also matches (see below). Can be empty.

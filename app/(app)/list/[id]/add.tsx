@@ -16,7 +16,7 @@ import { tileOf } from '@/lib/catalog';
 import { byOrder, dueForAdd, letterOf } from '@/lib/derive';
 import { useList } from '@/lib/ListStore';
 import { CSS_EASE, FLY_S, FLY_X, FLY_Y, MS } from '@/lib/motion';
-import { formatNum } from '@/lib/parse';
+import { qtyText } from '@/lib/parse';
 import { suggestedQty } from '@/lib/rhythm';
 import type { Item } from '@/lib/types';
 import { C, F } from '@/theme';
@@ -37,7 +37,7 @@ export default function AddScreen() {
   const kb = useReanimatedKeyboardAnimation();
   const kbTop = useSharedValue(0);
   useAnimatedReaction(() => -kb.height.value, (v) => { kbTop.value = v; });
-  const [field, setField] = useState<'type' | 'note' | null>(null);
+  const [field, setField] = useState<'type' | 'note' | 'qty' | null>(null);
   const barH = useSharedValue(0);
   const barEdge = useSharedValue(0);
   useAnimatedReaction(() => kbTop.value + barH.value, (v) => { barEdge.value = v; }); // the search bar frame's top edge
@@ -189,7 +189,7 @@ export default function AddScreen() {
     added(add(spec), from, 22);
   };
   const addNew = (name: string, from: { x: number; y: number } | null) => {
-    const spec = { catalog_key: null, name, shown_as: '', kind: 'generic', variant: '', qty: res.amount ?? 1, unit: res.amount ? res.unit || 'pcs' : 'pcs', units: [res.amount ? res.unit || 'pcs' : 'pcs'], step: 1, grp: 'Other', sort_order: 1000 + items.length, is_custom: true };
+    const spec = { catalog_key: null, name, shown_as: '', kind: 'generic', variant: '', qty: res.amount ?? 0, unit: res.amount ? res.unit || 'pcs' : 'pcs', units: [res.amount ? res.unit || 'pcs' : 'pcs'], step: 1, grp: 'Other', sort_order: 1000 + items.length, is_custom: true };
     added(add(spec), from, 22);
   };
   const onEnter = () => {
@@ -286,7 +286,7 @@ export default function AddScreen() {
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                 {due.map(({ item }, i) => {
                   const qq = suggestedQty(item, item.catalog_key, purchasesByItem);
-                  return <DueTile key={item.id} item={item} width={dueW} showVariant={dueFlags[i].v} showNote={dueFlags[i].n} qty={`${formatNum(qq.qty)} ${qq.unit}`} onAdd={addDue} />;
+                  return <DueTile key={item.id} item={item} width={dueW} showVariant={dueFlags[i].v} showNote={dueFlags[i].n} qty={qtyText(qq)} onAdd={addDue} />;
                 })}
               </View>
             </Animated.View>
@@ -325,7 +325,7 @@ export default function AddScreen() {
                     kind={t.root.kind}
                     letter={t.root.custom ? t.root.name : ''}
                     shape={t.record?.shape ?? t.root.rows[0]?.shape ?? ''}
-                    qty={`${formatNum(t.qty)} ${t.unit}`}
+                    qty={qtyText(t)}
                     width={dueW}
                     showVariant={sugFlags[i].v}
                     showNote={sugFlags[i].n}

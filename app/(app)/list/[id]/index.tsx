@@ -20,7 +20,7 @@ import { deepen, tileOf } from '@/lib/catalog';
 import { cartOf, dueSoonOf, groupTodo, letterOf, SORTS, todoOf } from '@/lib/derive';
 import { useList } from '@/lib/ListStore';
 import { CSS_EASE, CSS_EASE_IN, DROP_Y, EASE, FLY_S, FLY_X, FLY_Y, MS } from '@/lib/motion';
-import { formatNum } from '@/lib/parse';
+import { qtyText } from '@/lib/parse';
 import { suggestedQty } from '@/lib/rhythm';
 import type { Item, SortMode } from '@/lib/types';
 import { C, F } from '@/theme';
@@ -79,7 +79,7 @@ export default function ListScreen() {
   const [co, setCo] = useState<{ id: string; key: number; closing: boolean } | null>(null);
   const [anchor, setAnchor] = useState<Box | null>(null);
   const [coH, setCoH] = useState(0);
-  const [field, setField] = useState<'type' | 'note' | null>(null);
+  const [field, setField] = useState<'type' | 'note' | 'qty' | null>(null);
   const [kbH, setKbH] = useState(0);
   const coItem = co ? items.find((i) => i.id === co.id && i.on_list && !i.in_cart) ?? null : null;
   const scrim = useSharedValue(0);
@@ -349,7 +349,7 @@ export default function ListScreen() {
                   const flags = rowFlags(due.map((d) => d.item), 3);
                   return due.map(({ item }, i) => {
                     const q = suggestedQty(item, item.catalog_key, purchasesByItem);
-                    return <DueTile key={item.id} item={item} width={dueW} showVariant={flags[i].v} showNote={flags[i].n} qty={`${formatNum(q.qty)} ${q.unit}`} onAdd={addFromDue} />;
+                    return <DueTile key={item.id} item={item} width={dueW} showVariant={flags[i].v} showNote={flags[i].n} qty={qtyText(q)} onAdd={addFromDue} />;
                   });
                 })()}
               </View>

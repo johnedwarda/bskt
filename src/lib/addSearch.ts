@@ -1,6 +1,6 @@
 // Add item search: suggestion tiles while typing, and what Enter does.
 // Source of truth: the orange SPEC sticky on the design canvas (mirrored in docs/add-item-search.md).
-import { CATALOG, CATALOG_BY_ID, type CatalogEntry, parseQty, tileOf } from './catalog';
+import { CATALOG, CATALOG_BY_ID, type CatalogEntry, parseQty, stepFor, tileOf } from './catalog';
 import { cap, parseAmount } from './parse';
 import { suggestedQty } from './rhythm';
 import type { Item, Purchase } from './types';
@@ -193,7 +193,7 @@ export function search(q: string, items: Item[], pbi: Map<string, Purchase[]>): 
     tiles = hits.map((h) => h.t);
     if (!tiles.length && nq.length >= 3) {
       const r: Root = { key: `custom:${nq}`, name, kind: 'generic', keys: [nq], aliases: [], catalog: null, rows: [], custom: true };
-      enterTile = { id: `new|${nq}`, root: r, record: null, variant: '', label: name, alias: '', active: null, qty: amount ?? 1, unit: amount ? unit || 'pcs' : 'pcs', enter: false, forgettable: false, brandNew: true };
+      enterTile = { id: `new|${nq}`, root: r, record: null, variant: '', label: name, alias: '', active: null, qty: amount ?? 0, unit: amount ? unit || 'pcs' : 'pcs', enter: false, forgettable: false, brandNew: true };
       tiles = [enterTile];
       enter = { type: 'new', name };
     }
@@ -218,7 +218,7 @@ export function addSpecFor(r: Root, variant: string, alias: string, qty: { qty: 
   const famMax = r.rows.length ? Math.max(...r.rows.map((x) => x.sort_order)) + 0.01 : null;
   return {
     catalog_key: c?.id ?? null, name: c?.name ?? r.name, shown_as: alias ? cap(alias) : '', kind: c?.id ?? r.kind,
-    variant: vk(variant) ? cap(variant.trim()) : '', qty: qty.qty, unit: qty.unit, units, step: qty.unit === 'g' || qty.unit === 'ml' ? 50 : 1,
+    variant: vk(variant) ? cap(variant.trim()) : '', qty: qty.qty, unit: qty.unit, units, step: stepFor(qty.unit),
     grp: c?.aisle ?? 'Other', sort_order: famMax ?? (c ? c.shopOrder : 1000 + itemsCount), is_custom: !c,
   };
 }
