@@ -42,7 +42,7 @@ header h1 span { color: rgba(27, 43, 34, 0.6); font-weight: 400; }
 @media (max-width: 519px) { header { padding: 12px 16px; font-size: 15px; } }
 main { flex: 1 1 auto; min-height: 0; display: flex; justify-content: center; align-items: center; gap: 64px; padding: 0 0 24px; }
 #col { position: relative; flex: none; }
-/* label running up the phone's left edge, from its top corner */
+/* label running up the phone's left edge, starting where the top corner's curve ends */
 .pk { position: absolute; right: 100%; top: 0; margin: 0 12px 0 0; writing-mode: vertical-rl; transform: rotate(180deg);
   font-size: 13px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; color: var(--label); }
 #wrap { position: relative; flex: none; }
@@ -184,6 +184,9 @@ ${runtime}
     wrap.style.width = 390 * s + 'px';
     wrap.style.height = 844 * s + 'px';
     wrap.style.margin = 10 * s + 'px';
+    document.querySelector('.pk').style.top = 58 * s + 'px'; // corner radius 48 + border 10
+    // the label starts where the frame's outer corner (radius 48 + border 10) stops curving
+    document.querySelector('.pk').style.top = 58 * s + 'px';
     kase.style.height = stack ? '' : (864 * s) + 'px';
   }
   // Same as the browser's Back button; if this page was opened in a new tab, return to the page that linked here.
