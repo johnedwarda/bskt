@@ -28,24 +28,24 @@ const html = `<!doctype html>
 <title>bskt — interactive prototype</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23111113%22/%3E%3Cg transform=%22translate%2813 9.5%29 scale%280.47%29 translate%28-2 -6%29%22%3E%3Cpath d=%22M14 34H26V84Q26 98 12 98H6V87H9Q14 87 14 82Z%22 fill=%22%23F6F6F3%22/%3E%3Ccircle cx=%2220%22 cy=%2218%22 r=%227.5%22 fill=%22%236A5CFF%22/%3E%3Cpath d=%22M35.5 57H73.5A19 19 0 1 0 69.1 69.2%22 fill=%22none%22 stroke=%22%23F6F6F3%22 stroke-width=%2211%22/%3E%3C/g%3E%3C/svg%3E">
 <style>
-:root { --label: #4B5E3B; --ink: #1B2B22; --muted: rgba(27, 43, 34, 0.62); --line: rgba(27, 43, 34, 0.14); --pill: #3B2BEF; --on-pill: #FFFFFF; --on: #245A3D; }
+:root { --gutter: clamp(16px, 4vw, 56px); --label: #4B5E3B; --ink: #1B2B22; --muted: rgba(27, 43, 34, 0.62); --line: rgba(27, 43, 34, 0.14); --pill: #3B2BEF; --on-pill: #FFFFFF; --on: #245A3D; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
 body { background: #D9E2D1; color: var(--ink); font-family: Inter, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; display: flex; flex-direction: column; }
 body.stack, html.stack { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; overscroll-behavior: auto; }
-header { position: relative; flex: none; z-index: 4; padding: 16px 20px; display: flex; align-items: center; gap: 10px;
+/* same margins and mark position as the portfolio's header */
+header { position: relative; flex: none; z-index: 4; padding: 14px var(--gutter); display: flex; align-items: center; gap: 10px;
   color: #1B2B22; font: 600 17px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -0.01em; }
 header .home { flex: none; display: block; color: inherit; border-radius: 8px; -webkit-tap-highlight-color: transparent; }
 header .home:focus-visible { outline: 2px solid var(--pill, #3B2BEF); outline-offset: 4px; }
-header .je { width: 30px; height: 36px; display: block; transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+header .je { width: 28px; height: 34px; display: block; transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
 header .home:hover .je { transform: translate(-2px, -2px); }
 @media (prefers-reduced-motion: reduce) { header .je { transition: none; } }
 header .sep { flex: none; margin: 0 1px; font-size: 22px; line-height: 1; font-weight: 300; color: rgba(27, 43, 34, 0.45); }
 header h1 { margin: 0; font: inherit; white-space: nowrap; min-width: 0; }
 @media (max-width: 389px) { header h1 .ip { display: none; } }
 header h1 span { color: rgba(27, 43, 34, 0.6); font-weight: 400; }
-@media (max-width: 519px) { header { padding: 12px 16px; font-size: 15px; } }
-main { flex: 1 1 auto; min-height: 0; display: flex; justify-content: center; align-items: center; gap: 64px; padding: 0 0 24px; }
+main { flex: 1 1 auto; min-height: 0; display: flex; justify-content: center; align-items: center; gap: 64px; padding: 0 var(--gutter) 24px; }
 #col { position: relative; flex: none; }
 /* label running up the phone's left edge, starting where the top corner's curve ends */
 .pk { position: absolute; right: 100%; top: 0; margin: 0 12px 0 0; writing-mode: vertical-rl; transform: rotate(180deg);
@@ -62,7 +62,6 @@ main { flex: 1 1 auto; min-height: 0; display: flex; justify-content: center; al
 #back:hover .dot { transform: translate(-2px, -2px); }
 #back:active .dot { transform: scale(0.92); }
 #back:focus-visible { outline: 2px solid #3B2BEF; outline-offset: 3px; }
-@media (max-width: 519px) { #back { height: 40px; border-radius: 20px; padding: 0 6px 0 16px; gap: 10px; font-size: 14px; } #back .dot { width: 28px; height: 28px; border-radius: 14px; } }
 @media (prefers-reduced-motion: reduce) { #back .dot { transition: none; } }
 /* case study: a scrolling column beside the phone on desktop, below it on phones */
 #case { width: min(560px, 100%); padding: 4px 28px 48px 4px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent;
@@ -86,7 +85,7 @@ main { flex: 1 1 auto; min-height: 0; display: flex; justify-content: center; al
 #case strong { font-weight: 600; }
 #case ul { margin: 0 0 14px; padding-left: 20px; } #case li { margin: 0 0 8px; }
 body.stack main { flex-direction: column; align-items: center; gap: 8px; }
-body.stack #case { height: auto !important; margin-top: 0 !important; overflow: visible; -webkit-mask-image: none; mask-image: none; padding: 8px 20px 56px; }
+body.stack #case { height: auto !important; margin-top: 0 !important; overflow: visible; -webkit-mask-image: none; mask-image: none; padding: 8px 0 56px; }
 body.phone #case h2 { font-size: 44px; }
 body.stack main { flex-direction: column; align-items: center; gap: 8px; padding-top: 20px; }
 body.phone #col { margin-left: 28px; }
@@ -184,7 +183,8 @@ ${runtime}
     document.body.classList.toggle('phone', w < 520);
     var hh = header.offsetHeight, h = window.innerHeight - hh;
     var pad = w < 600 ? 40 : 64;
-    var s = Math.min(1, (w - pad - (w < 600 ? 28 : 0)) / 410, (h - pad) / 864);
+    var g = Math.min(56, Math.max(16, w * 0.04)); // the page gutter
+    var s = Math.min(1, (w < 520 ? w - 2 * g - 28 : w - pad) / 410, (h - pad) / 864);
     phone.style.transform = 'scale(' + s + ')';
     wrap.style.width = 390 * s + 'px';
     wrap.style.height = 844 * s + 'px';
