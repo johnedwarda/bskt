@@ -28,7 +28,7 @@ const html = `<!doctype html>
 <title>bskt — interactive prototype</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23111113%22/%3E%3Cg transform=%22translate%2813 9.5%29 scale%280.47%29 translate%28-2 -6%29%22%3E%3Cpath d=%22M14 34H26V84Q26 98 12 98H6V87H9Q14 87 14 82Z%22 fill=%22%23F6F6F3%22/%3E%3Ccircle cx=%2220%22 cy=%2218%22 r=%227.5%22 fill=%22%236A5CFF%22/%3E%3Cpath d=%22M35.5 57H73.5A19 19 0 1 0 69.1 69.2%22 fill=%22none%22 stroke=%22%23F6F6F3%22 stroke-width=%2211%22/%3E%3C/g%3E%3C/svg%3E">
 <style>
-:root { --ink: #1B2B22; --muted: rgba(27, 43, 34, 0.62); --line: rgba(27, 43, 34, 0.14); --pill: #3B2BEF; --on-pill: #FFFFFF; --on: #245A3D; }
+:root { --label: #4B5E3B; --ink: #1B2B22; --muted: rgba(27, 43, 34, 0.62); --line: rgba(27, 43, 34, 0.14); --pill: #3B2BEF; --on-pill: #FFFFFF; --on: #245A3D; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
 body { background: #D9E2D1; color: var(--ink); font-family: Inter, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; display: flex; flex-direction: column; }
@@ -41,10 +41,10 @@ header h1 { margin: 0; font: inherit; white-space: nowrap; min-width: 0; }
 header h1 span { color: rgba(27, 43, 34, 0.6); font-weight: 400; }
 @media (max-width: 519px) { header { padding: 12px 16px; font-size: 15px; } }
 main { flex: 1 1 auto; min-height: 0; display: flex; justify-content: center; align-items: center; gap: 64px; padding: 0 0 24px; }
-#col { flex: none; display: flex; flex-direction: column; }
-/* label above the phone, level with the case study's label */
-.pk { margin: 0 0 2px; padding-top: 24px; font-size: 13px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pill); }
-body.stack .pk { padding-top: 0; }
+#col { position: relative; flex: none; }
+/* label running up the phone's left edge, from its top corner */
+.pk { position: absolute; right: 100%; top: 0; margin: 0 12px 0 0; writing-mode: vertical-rl; transform: rotate(180deg);
+  font-size: 13px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; color: var(--label); }
 #wrap { position: relative; flex: none; }
 #phone { position: absolute; left: 0; top: 0; width: 390px; height: 844px; transform-origin: 0 0; border-radius: 48px; overflow: hidden;
   background: #F5F3EC; box-shadow: 0 0 0 10px #1B2B22, 0 30px 80px rgba(27, 43, 34, 0.28); }
@@ -64,7 +64,7 @@ body.stack .pk { padding-top: 0; }
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - 48px), transparent 100%);
           mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - 48px), transparent 100%); }
 #case::-webkit-scrollbar { width: 6px; } #case::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
-#case .kicker { margin: 20px 0 6px; font-size: 13px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pill); }
+#case .kicker { margin: 20px 0 6px; font-size: 13px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--label); }
 #case h2 { margin: 0; font-family: 'Bricolage Grotesque', Inter, sans-serif; font-size: clamp(40px, 4.6vw, 56px); line-height: 1; font-weight: 700; letter-spacing: -0.03em; }
 #case .lede { margin: 12px 0 28px; font-size: 20px; line-height: 1.35; color: var(--muted); }
 #case .facts { margin: 0 0 8px; display: grid; gap: 10px; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
@@ -84,6 +84,7 @@ body.stack main { flex-direction: column; align-items: center; gap: 8px; }
 body.stack #case { height: auto !important; margin-top: 0 !important; overflow: visible; -webkit-mask-image: none; mask-image: none; padding: 8px 20px 56px; }
 body.phone #case h2 { font-size: 44px; }
 body.stack main { flex-direction: column; align-items: center; gap: 8px; padding-top: 20px; }
+body.phone #col { margin-left: 28px; }
 #fail { display: none; position: fixed; inset: 0; padding: 24px; font: 15px/1.5 system-ui, sans-serif; color: #1B2B22; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Inter:wght@400;500;600&display=swap">
@@ -95,7 +96,7 @@ body.stack main { flex-direction: column; align-items: center; gap: 8px; padding
 <body>
 <header>
   <svg class="je" viewBox="2 6 81 96" role="img" aria-label="John Edward"><path d="M14 34H26V84Q26 98 12 98H6V87H9Q14 87 14 82Z" fill="currentColor"/><circle cx="20" cy="18" r="7.5" fill="#6A5CFF"/><path d="M35.5 57H73.5A19 19 0 1 0 69.1 69.2" fill="none" stroke="currentColor" stroke-width="11"/></svg>
-  <h1>bskt <span>· <span class="ip">interactive </span>prototype</span></h1>
+  <h1>bskt</h1>
   <button id="back" class="pill" type="button"><span>Back</span><span class="dot"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M10.5 10.5 3.5 3.5M3.5 9V3.5H9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
 </header>
 <main><div id="col"><p class="pk">Interactive prototype</p><div id="wrap"><div id="phone"></div></div></div>
@@ -178,13 +179,12 @@ ${runtime}
     document.body.classList.toggle('phone', w < 520);
     var hh = header.offsetHeight, h = window.innerHeight - hh;
     var pad = w < 600 ? 40 : 64;
-    var L = (stack ? 0 : 24) + 16 + 2 + 12; // the label above the phone
-    var s = Math.min(1, (w - pad) / 410, (h - pad - L) / 864);
+    var s = Math.min(1, (w - pad - (w < 600 ? 28 : 0)) / 410, (h - pad) / 864);
     phone.style.transform = 'scale(' + s + ')';
     wrap.style.width = 390 * s + 'px';
     wrap.style.height = 844 * s + 'px';
-    wrap.style.margin = (12 + 10 * s) + 'px ' + 10 * s + 'px ' + 10 * s + 'px';
-    kase.style.height = stack ? '' : (L + 864 * s) + 'px';
+    wrap.style.margin = 10 * s + 'px';
+    kase.style.height = stack ? '' : (864 * s) + 'px';
   }
   // Same as the browser's Back button; if this page was opened in a new tab, return to the page that linked here.
   back.addEventListener('click', function () {
